@@ -1,12 +1,35 @@
+version: '3.9'
 
 services:
-
-  rabbit:
-    image: rabbitmq:4.1-rc-management-alpine
+  rabbitmq:
+    image: rabbitmq:3.12-management-alpine
     container_name: rabbitmq
     ports:
-      - "5672:5672" #Puerto de mensajería
-      - "15672:15672" #Puerto/interfaz de administración
+      - "5672:5672"   # Puerto AMQP (mensajería)
+      - "15672:15672" # Puerto Management UI
     environment:
-      RABBITMQ_DEFAULT_USER: user
-      RABBITMQ_DEFAULT_PASS: user
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USERNAME:-user}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-user}
+    volumes:
+      # Persistencia de datos de RabbitMQ
+      - rabbitmq_data:/var/lib/rabbitmq
+      - rabbitmq_logs:/var/log/rabbitmq
+    networks:
+      - tesisNetwork
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+networks:
+  tesisNetwork:
+    external: true
+
+volumes:
+  rabbitmq_data:
+    driver: local
+  rabbitmq_logs:
+    driver: local
