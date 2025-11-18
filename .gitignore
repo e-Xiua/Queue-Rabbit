@@ -1,0 +1,11 @@
+# Variables de entorno
+.env
+.env.local
+
+# Logs
+*.log
+logs/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
